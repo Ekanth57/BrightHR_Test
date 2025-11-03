@@ -1,2 +1,2 @@
-// Get comments use case  
+// Get comments use case
 // TODO: Implement GetCommentsUseCase
