@@ -23,7 +23,7 @@ class CommentModel extends Comment {
   }
 
   // Convert CommentModel to JSON for API requests or local storage
-  Map<String, dynamic> toJson(){
+  Map<String, dynamic> toJson() {
     return {
       'id': id,
       'postId': postId,
@@ -34,7 +34,7 @@ class CommentModel extends Comment {
   }
 
   // Create CommentModel from domain Comment entity
-  factory CommentModel.fromEntity(Comment comment){
+  factory CommentModel.fromEntity(Comment comment) {
     return CommentModel(
       id: comment.id,
       postId: comment.postId,
