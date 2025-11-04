@@ -6,7 +6,6 @@ import '../../domain/repositories/post_repository.dart';
 import '../datasources/remote/post_remote_datasource.dart';
 import '../datasources/local/post_local_datasource.dart';
 import '../models/post_model.dart';
-import '../models/comment_model.dart';
 
 // Implementation of PostRepository that combines remote and local data sources
 class PostRepositoryImpl implements PostRepository {

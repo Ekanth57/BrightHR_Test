@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tech_task/features/posts/data/repositories/post_repository_impl.dart';
-import 'package:tech_task/features/posts/domain/repositories/post_repository.dart';
 
 void main() {
   group('PostRepositoryImpl', () {
