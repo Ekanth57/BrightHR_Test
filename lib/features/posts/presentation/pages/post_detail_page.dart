@@ -10,16 +10,28 @@ import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bl
 /// Features:
 /// - Full post content display
 /// - Modern Material Design 3 UI
-/// - Placeholder for comments section
+/// - Real comments with BlocBuilder integration
 /// - Share functionality
 /// - Beautiful typography and spacing
-class PostDetailPage extends StatelessWidget {
+class PostDetailPage extends StatefulWidget {
   final Post post;
 
   const PostDetailPage({
     super.key,
     required this.post,
   });
+
+  @override
+  State<PostDetailPage> createState() => _PostDetailPageState();
+}
+
+class _PostDetailPageState extends State<PostDetailPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Trigger comments loading when page loads
+    context.read<CommentsBloc>().add(LoadCommentsEvent(postId: widget.post.id));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +92,7 @@ class PostDetailPage extends StatelessWidget {
                 radius: 24,
                 backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                 child: Text(
-                  '${post.userId}',
+                  '${widget.post.userId}',
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onPrimaryContainer,
                     fontSize: 16,
@@ -94,13 +106,13 @@ class PostDetailPage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'User ${post.userId}',
+                      'User ${widget.post.userId}',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                     ),
                     Text(
-                      'Post #${post.id}',
+                      'Post #${widget.post.id}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color:
                                 Theme.of(context).colorScheme.onSurfaceVariant,
@@ -115,7 +127,7 @@ class PostDetailPage extends StatelessWidget {
 
           // Post title
           Text(
-            post.title,
+            widget.post.title,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   height: 1.3,
@@ -126,7 +138,7 @@ class PostDetailPage extends StatelessWidget {
 
           // Post body
           Text(
-            post.body,
+            widget.post.body,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   height: 1.6,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -280,7 +292,7 @@ class PostDetailPage extends StatelessWidget {
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => context.read<CommentsBloc>().add(
-                  LoadCommentsEvent(postId: post.id),
+                  LoadCommentsEvent(postId: widget.post.id),
                 ),
             child: const Text('Retry'),
           ),
@@ -496,68 +508,12 @@ class PostDetailPage extends StatelessWidget {
     );
   }
 
-  /// Comment placeholder widget
-  Widget _buildCommentPlaceholder(
-      BuildContext context, String comment, String author) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context)
-              .colorScheme
-              .outlineVariant
-              .withValues(alpha: 0.5),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 14,
-                backgroundColor:
-                    Theme.of(context).colorScheme.secondaryContainer,
-                child: Text(
-                  author[5], // Get first letter after "User "
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSecondaryContainer,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                author,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            comment,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  height: 1.4,
-                ),
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Share post functionality
   void _sharePost(BuildContext context) {
     // In a real app, this would use the share package
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Sharing: ${post.title}'),
+        content: Text('Sharing: ${widget.post.title}'),
         action: SnackBarAction(
           label: 'OK',
           onPressed: () {},
