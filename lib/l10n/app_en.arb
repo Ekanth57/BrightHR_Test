@@ -1,0 +1,179 @@
+{
+  "@@locale": "en",
+  "appTitle": "Tech Task",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  
+  "tabPosts": "Posts",
+  "@tabPosts": {
+    "description": "Label for Posts tab"
+  },
+  
+  "tabFavorites": "Favorites",
+  "@tabFavorites": {
+    "description": "Label for Favorites tab"
+  },
+  
+  "tabSaved": "Saved",
+  "@tabSaved": {
+    "description": "Label for Saved tab"
+  },
+  
+  "tabProfile": "Profile",
+  "@tabProfile": {
+    "description": "Label for Profile tab"
+  },
+  
+  "postsTitle": "Posts",
+  "@postsTitle": {
+    "description": "Title for Posts page"
+  },
+  
+  "refreshPosts": "Refresh posts",
+  "@refreshPosts": {
+    "description": "Tooltip for refresh posts button"
+  },
+  
+  "errorSomethingWrong": "Oops! Something went wrong",
+  "@errorSomethingWrong": {
+    "description": "Generic error message"
+  },
+  
+  "tryAgain": "Try Again",
+  "@tryAgain": {
+    "description": "Button label for retry actions"
+  },
+  
+  "noPostsFound": "No posts found",
+  "@noPostsFound": {
+    "description": "Message when no posts are available"
+  },
+  
+  "pullToRefresh": "Pull down to refresh and try again",
+  "@pullToRefresh": {
+    "description": "Instruction for pull to refresh"
+  },
+  
+  "userLabel": "User {userId}",
+  "@userLabel": {
+    "description": "Label showing user ID",
+    "placeholders": {
+      "userId": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  
+  "postNumber": "Post #{postId}",
+  "@postNumber": {
+    "description": "Label showing post number",
+    "placeholders": {
+      "postId": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  
+  "savedPostsTitle": "Saved Posts",
+  "@savedPostsTitle": {
+    "description": "Title for Saved Posts page"
+  },
+  
+  "refreshSavedPosts": "Refresh saved posts",
+  "@refreshSavedPosts": {
+    "description": "Tooltip for refresh saved posts button"
+  },
+  
+  "noSavedPosts": "No Saved Posts",
+  "@noSavedPosts": {
+    "description": "Title when no saved posts are available"
+  },
+  
+  "noSavedPostsDescription": "Start saving posts for offline reading by tapping the bookmark icon on any post.",
+  "@noSavedPostsDescription": {
+    "description": "Description for empty saved posts state"
+  },
+  
+  "browsePosts": "Browse Posts",
+  "@browsePosts": {
+    "description": "Button to navigate to posts list"
+  },
+  
+  "errorLoadingSavedPosts": "Error Loading Saved Posts",
+  "@errorLoadingSavedPosts": {
+    "description": "Error message for saved posts loading failure"
+  },
+  
+  "saved": "Saved",
+  "@saved": {
+    "description": "Label for saved status"
+  },
+  
+  "save": "Save",
+  "@save": {
+    "description": "Button label to save post"
+  },
+  
+  "postSavedOffline": "Post saved for offline reading",
+  "@postSavedOffline": {
+    "description": "Snackbar message when post is saved"
+  },
+  
+  "postRemovedFromSaved": "Post removed from saved",
+  "@postRemovedFromSaved": {
+    "description": "Snackbar message when post is removed from saved"
+  },
+  
+  "sharePost": "Share post",
+  "@sharePost": {
+    "description": "Tooltip for share post button"
+  },
+  
+  "moreOptions": "More options",
+  "@moreOptions": {
+    "description": "Tooltip for more options button"
+  },
+  
+  "like": "Like",
+  "@like": {
+    "description": "Button label for like action"
+  },
+  
+  "share": "Share",
+  "@share": {
+    "description": "Button label for share action"
+  },
+  
+  "comments": "Comments",
+  "@comments": {
+    "description": "Section title for comments"
+  },
+  
+  "loadComments": "Load Comments",
+  "@loadComments": {
+    "description": "Button label to load comments"
+  },
+  
+  "featureComingSoon": "Coming Soon!",
+  "@featureComingSoon": {
+    "description": "Title for coming soon dialog"
+  },
+  
+  "featureUnderDevelopment": "This feature is under development and will be available in a future update.",
+  "@featureUnderDevelopment": {
+    "description": "Description for coming soon features"
+  },
+  
+  "notifyMe": "Notify me",
+  "@notifyMe": {
+    "description": "Button label for notification subscription"
+  },
+  
+  "availableOffline": "Available offline",
+  "@availableOffline": {
+    "description": "Status message for offline availability"
+  }
+}

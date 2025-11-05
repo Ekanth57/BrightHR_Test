@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mocktail/mocktail.dart';
@@ -7,6 +8,7 @@ import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bl
 import 'package:tech_task/features/posts/presentation/blocs/save_post/save_post_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
 import 'package:tech_task/features/posts/presentation/pages/post_detail_page.dart';
+import 'package:tech_task/generated/l10n/app_localizations.dart';
 
 class MockCommentsBloc extends Mock implements CommentsBloc {}
 
@@ -66,6 +68,15 @@ void main() {
 
   Widget createWidgetUnderTest() {
     return MaterialApp(
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en', ''),
+      ],
       home: MultiBlocProvider(
         providers: [
           BlocProvider<CommentsBloc>.value(value: mockCommentsBloc),

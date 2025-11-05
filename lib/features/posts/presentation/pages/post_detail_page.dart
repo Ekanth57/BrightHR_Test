@@ -6,6 +6,7 @@ import 'package:tech_task/features/posts/domain/entities/comment.dart';
 import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/save_post/save_post_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
+import 'package:tech_task/core/localization/l10n.dart';
 
 /// Detailed view of a specific post
 ///
@@ -44,7 +45,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
           context.read<OfflineCounterBloc>().add(IncrementOfflineCountEvent());
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Post saved for offline reading'),
+              content: Text(context.l10n.postSavedOffline),
               backgroundColor: Theme.of(context).colorScheme.primary,
               behavior: SnackBarBehavior.floating,
             ),
@@ -54,7 +55,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
           context.read<OfflineCounterBloc>().add(DecrementOfflineCountEvent());
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Post removed from saved'),
+              content: Text(context.l10n.postRemovedFromSaved),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -82,12 +83,12 @@ class _PostDetailPageState extends State<PostDetailPage> {
             IconButton(
               onPressed: () => _sharePost(context),
               icon: const Icon(Icons.share_rounded),
-              tooltip: 'Share post',
+              tooltip: context.l10n.sharePost,
             ),
             IconButton(
               onPressed: () => _showMoreOptions(context),
               icon: const Icon(Icons.more_vert_rounded),
-              tooltip: 'More options',
+              tooltip: context.l10n.moreOptions,
             ),
           ],
         ),
@@ -141,13 +142,13 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'User ${widget.post.userId}',
+                      context.l10n.userLabel(widget.post.userId),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                     ),
                     Text(
-                      'Post #${widget.post.id}',
+                      context.l10n.postNumber(widget.post.id),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color:
                                 Theme.of(context).colorScheme.onSurfaceVariant,
@@ -187,8 +188,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
               _buildActionChip(
                 context,
                 icon: Icons.favorite_border_rounded,
-                label: 'Like',
-                onTap: () => _showFeatureComingSoon(context, 'Like'),
+                label: context.l10n.like,
+                onTap: () => _showFeatureComingSoon(context, context.l10n.like),
               ),
               const SizedBox(width: 12),
               BlocBuilder<SavePostBloc, SavePostState>(
@@ -202,7 +203,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
                     icon: isSaved
                         ? Icons.bookmark_rounded
                         : Icons.bookmark_border_rounded,
-                    label: isSaved ? 'Saved' : 'Save',
+                    label: isSaved ? context.l10n.saved : context.l10n.save,
                     onTap: isLoading ? null : () => _toggleSavePost(context),
                     isLoading: isLoading,
                   );
@@ -212,7 +213,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
               _buildActionChip(
                 context,
                 icon: Icons.share_rounded,
-                label: 'Share',
+                label: context.l10n.share,
                 onTap: () => _sharePost(context),
               ),
             ],
@@ -247,7 +248,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
               ),
               const SizedBox(width: 12),
               Text(
-                'Comments',
+                context.l10n.comments,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -276,7 +277,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
           // Load more comments
           Center(
             child: TextButton.icon(
-              onPressed: () => _showFeatureComingSoon(context, 'Load Comments'),
+              onPressed: () =>
+                  _showFeatureComingSoon(context, context.l10n.loadComments),
               icon: const Icon(Icons.refresh_rounded),
               label: const Text('Load more comments'),
             ),

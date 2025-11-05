@@ -7,6 +7,7 @@ import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bl
 import 'package:tech_task/features/posts/presentation/blocs/save_post/save_post_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
 import 'package:tech_task/features/posts/presentation/pages/post_detail_page.dart';
+import 'package:tech_task/core/localization/l10n.dart';
 
 /// Main posts list page showing all posts from JSONPlaceholder API
 ///
@@ -17,7 +18,9 @@ import 'package:tech_task/features/posts/presentation/pages/post_detail_page.dar
 /// - Modern Material Design 3 UI
 /// - Navigation to post details
 class PostsListPage extends StatefulWidget {
-  const PostsListPage({super.key});
+  final bool showAppBar;
+
+  const PostsListPage({super.key, this.showAppBar = true});
 
   @override
   State<PostsListPage> createState() => _PostsListPageState();
@@ -35,22 +38,24 @@ class _PostsListPageState extends State<PostsListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: const Text(
-          'Posts',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        elevation: 0,
-        centerTitle: false,
-        actions: [
-          IconButton(
-            onPressed: () => _refreshPosts(),
-            icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Refresh posts',
-          ),
-        ],
-      ),
+      appBar: widget.showAppBar
+          ? AppBar(
+              title: Text(
+                context.l10n.postsTitle,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              elevation: 0,
+              centerTitle: false,
+              actions: [
+                IconButton(
+                  onPressed: () => _refreshPosts(),
+                  icon: const Icon(Icons.refresh_rounded),
+                  tooltip: context.l10n.refreshPosts,
+                ),
+              ],
+            )
+          : null,
       body: BlocBuilder<PostListBloc, PostListState>(
         builder: (context, state) {
           return RefreshIndicator(
@@ -115,7 +120,7 @@ class _PostsListPageState extends State<PostsListPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Oops! Something went wrong',
+              context.l10n.errorSomethingWrong,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -133,7 +138,7 @@ class _PostsListPageState extends State<PostsListPage> {
             FilledButton.icon(
               onPressed: _refreshPosts,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Try Again'),
+              label: Text(context.l10n.tryAgain),
             ),
           ],
         ),
@@ -163,14 +168,14 @@ class _PostsListPageState extends State<PostsListPage> {
             ),
             const SizedBox(height: 16),
             Text(
-              'No posts found',
+              context.l10n.noPostsFound,
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Pull down to refresh and try again',
+              context.l10n.pullToRefresh,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -220,7 +225,7 @@ class _PostsListPageState extends State<PostsListPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'User ${post.userId}',
+                      context.l10n.userLabel(post.userId),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color:
                                 Theme.of(context).colorScheme.onSurfaceVariant,

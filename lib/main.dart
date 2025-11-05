@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:tech_task/core/theme/app_theme.dart';
+import 'package:tech_task/core/localization/l10n.dart';
+import 'package:tech_task/generated/l10n/app_localizations.dart';
 import 'package:tech_task/features/posts/presentation/blocs/post_list/post_list_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/save_post/save_post_bloc.dart';
@@ -32,10 +35,23 @@ void main() async {
   runApp(MyApp(localDataSource: localDataSource));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   final PostLocalDataSourceImpl localDataSource;
 
   const MyApp({super.key, required this.localDataSource});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  Locale _currentLocale = AppLocales.fallbackLocale;
+
+  void _changeLocale(Locale locale) {
+    setState(() {
+      _currentLocale = locale;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,10 +71,18 @@ class MyApp extends StatelessWidget {
     ));
 
     return MaterialApp(
-      title: 'Tech Task ',
+      title: 'Tech Task',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocales.supportedLocales,
+      locale: _currentLocale,
       home: MultiBlocProvider(
         providers: [
           BlocProvider(
@@ -66,7 +90,7 @@ class MyApp extends StatelessWidget {
               getPostsUseCase: GetPostsUseCase(
                 PostRepositoryImpl(
                   remoteDataSource: PostRemoteDataSourceImpl(dio),
-                  localDataSource: localDataSource,
+                  localDataSource: widget.localDataSource,
                 ),
               ),
             ),
@@ -76,7 +100,7 @@ class MyApp extends StatelessWidget {
               getOfflineCountUseCase: GetOfflineCountUseCase(
                 PostRepositoryImpl(
                   remoteDataSource: PostRemoteDataSourceImpl(dio),
-                  localDataSource: localDataSource,
+                  localDataSource: widget.localDataSource,
                 ),
               ),
             )..add(LoadOfflineCountEvent()),
@@ -86,13 +110,13 @@ class MyApp extends StatelessWidget {
               toggleSavePostUseCase: ToggleSavePostUseCase(
                 PostRepositoryImpl(
                   remoteDataSource: PostRemoteDataSourceImpl(dio),
-                  localDataSource: localDataSource,
+                  localDataSource: widget.localDataSource,
                 ),
               ),
               checkPostSavedUseCase: CheckPostSavedUseCase(
                 PostRepositoryImpl(
                   remoteDataSource: PostRemoteDataSourceImpl(dio),
-                  localDataSource: localDataSource,
+                  localDataSource: widget.localDataSource,
                 ),
               ),
             ),
@@ -102,7 +126,7 @@ class MyApp extends StatelessWidget {
               getCommentsUseCase: GetCommentsUseCase(
                 PostRepositoryImpl(
                   remoteDataSource: PostRemoteDataSourceImpl(dio),
-                  localDataSource: localDataSource,
+                  localDataSource: widget.localDataSource,
                 ),
               ),
             ),
@@ -112,13 +136,16 @@ class MyApp extends StatelessWidget {
               getSavedPostsUseCase: GetSavedPostsUseCase(
                 PostRepositoryImpl(
                   remoteDataSource: PostRemoteDataSourceImpl(dio),
-                  localDataSource: localDataSource,
+                  localDataSource: widget.localDataSource,
                 ),
               ),
             ),
           ),
         ],
-        child: const MainApp(),
+        child: MainApp(
+          onLocaleChanged: _changeLocale,
+          currentLocale: _currentLocale,
+        ),
       ),
       debugShowCheckedModeBanner: false,
     );

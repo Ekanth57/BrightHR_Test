@@ -9,6 +9,7 @@ import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bl
 import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/save_post/save_post_bloc.dart';
 import 'package:tech_task/features/posts/presentation/pages/post_detail_page.dart';
+import 'package:tech_task/core/localization/l10n.dart';
 
 /// Page displaying all saved posts for offline reading
 ///
@@ -20,8 +21,13 @@ import 'package:tech_task/features/posts/presentation/pages/post_detail_page.dar
 /// - Modern Material Design 3 UI
 class SavedPostsPage extends StatefulWidget {
   final VoidCallback? onNavigateToPostsTab;
+  final bool showAppBar;
 
-  const SavedPostsPage({super.key, this.onNavigateToPostsTab});
+  const SavedPostsPage({
+    super.key,
+    this.onNavigateToPostsTab,
+    this.showAppBar = true,
+  });
 
   @override
   State<SavedPostsPage> createState() => _SavedPostsPageState();
@@ -45,22 +51,24 @@ class _SavedPostsPageState extends State<SavedPostsPage> {
       },
       child: Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: AppBar(
-          title: const Text(
-            'Saved Posts',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          elevation: 0,
-          centerTitle: false,
-          actions: [
-            IconButton(
-              onPressed: () => _refreshSavedPosts(),
-              icon: const Icon(Icons.refresh_rounded),
-              tooltip: 'Refresh saved posts',
-            ),
-          ],
-        ),
+        appBar: widget.showAppBar
+            ? AppBar(
+                title: Text(
+                  context.l10n.savedPostsTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                elevation: 0,
+                centerTitle: false,
+                actions: [
+                  IconButton(
+                    onPressed: () => _refreshSavedPosts(),
+                    icon: const Icon(Icons.refresh_rounded),
+                    tooltip: context.l10n.refreshSavedPosts,
+                  ),
+                ],
+              )
+            : null,
         body: BlocBuilder<SavedPostsBloc, SavedPostsState>(
           builder: (context, state) {
             if (state is SavedPostsLoading) {
@@ -142,7 +150,7 @@ class _SavedPostsPageState extends State<SavedPostsPage> {
               ),
               const SizedBox(height: 24),
               Text(
-                'No Saved Posts',
+                context.l10n.noSavedPosts,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -150,7 +158,7 @@ class _SavedPostsPageState extends State<SavedPostsPage> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Start saving posts for offline reading by tapping the bookmark icon on any post.',
+                context.l10n.noSavedPostsDescription,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -160,7 +168,7 @@ class _SavedPostsPageState extends State<SavedPostsPage> {
               FilledButton.tonalIcon(
                 onPressed: widget.onNavigateToPostsTab,
                 icon: const Icon(Icons.article_outlined),
-                label: const Text('Browse Posts'),
+                label: Text(context.l10n.browsePosts),
               ),
             ],
           ),
@@ -188,7 +196,7 @@ class _SavedPostsPageState extends State<SavedPostsPage> {
               ),
               const SizedBox(height: 24),
               Text(
-                'Error Loading Saved Posts',
+                context.l10n.errorLoadingSavedPosts,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -206,7 +214,7 @@ class _SavedPostsPageState extends State<SavedPostsPage> {
               FilledButton.icon(
                 onPressed: () => _refreshSavedPosts(),
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Try Again'),
+                label: Text(context.l10n.tryAgain),
               ),
             ],
           ),
@@ -249,14 +257,14 @@ class _SavedPostsPageState extends State<SavedPostsPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'User ${post.userId}',
+                          context.l10n.userLabel(post.userId),
                           style:
                               Theme.of(context).textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
                         ),
                         Text(
-                          'Post #${post.id}',
+                          context.l10n.postNumber(post.id),
                           style:
                               Theme.of(context).textTheme.bodySmall?.copyWith(
                                     color: Theme.of(context)
@@ -288,7 +296,7 @@ class _SavedPostsPageState extends State<SavedPostsPage> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Saved',
+                          context.l10n.saved,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.primary,
                             fontSize: 12,

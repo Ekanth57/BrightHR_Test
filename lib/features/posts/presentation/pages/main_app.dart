@@ -3,8 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:tech_task/features/posts/presentation/blocs/post_list/post_list_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/saved_posts/saved_posts_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/saved_posts/saved_posts_event.dart';
 import 'package:tech_task/features/posts/presentation/pages/posts_list_page.dart';
 import 'package:tech_task/features/posts/presentation/pages/saved_posts_page.dart';
+import 'package:tech_task/features/posts/presentation/pages/profile_page.dart';
+import 'package:tech_task/core/localization/l10n.dart';
+import 'package:tech_task/core/localization/language_selector.dart';
 
 /// Main app with bottom navigation
 ///
@@ -13,8 +18,16 @@ import 'package:tech_task/features/posts/presentation/pages/saved_posts_page.dar
 /// - Modern Material Design 3 theming
 /// - Posts tab with dynamic badge counter
 /// - Placeholder tabs for future features
+/// - Manual language switching
 class MainApp extends StatefulWidget {
-  const MainApp({super.key});
+  final ValueChanged<Locale>? onLocaleChanged;
+  final Locale? currentLocale;
+
+  const MainApp({
+    super.key,
+    this.onLocaleChanged,
+    this.currentLocale,
+  });
 
   @override
   State<MainApp> createState() => _MainAppState();
@@ -23,49 +36,102 @@ class MainApp extends StatefulWidget {
 class _MainAppState extends State<MainApp> {
   int _currentIndex = 0;
 
-  final List<NavigationItem> _navigationItems = [
-    NavigationItem(
-      icon: Icons.article_outlined,
-      activeIcon: Icons.article_rounded,
-      label: 'Posts',
-    ),
-    NavigationItem(
-      icon: Icons.favorite_border_rounded,
-      activeIcon: Icons.favorite_rounded,
-      label: 'Favorites',
-    ),
-    NavigationItem(
-      icon: Icons.bookmark_border_rounded,
-      activeIcon: Icons.bookmark_rounded,
-      label: 'Saved',
-    ),
-    NavigationItem(
-      icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_rounded,
-      label: 'Profile',
-    ),
-  ];
+  List<NavigationItem> _getNavigationItems(BuildContext context) => [
+        NavigationItem(
+          icon: Icons.article_outlined,
+          activeIcon: Icons.article_rounded,
+          label: context.l10n.tabPosts,
+        ),
+        NavigationItem(
+          icon: Icons.favorite_border_rounded,
+          activeIcon: Icons.favorite_rounded,
+          label: context.l10n.tabFavorites,
+        ),
+        NavigationItem(
+          icon: Icons.bookmark_border_rounded,
+          activeIcon: Icons.bookmark_rounded,
+          label: context.l10n.tabSaved,
+        ),
+        NavigationItem(
+          icon: Icons.person_outline_rounded,
+          activeIcon: Icons.person_rounded,
+          label: context.l10n.tabProfile,
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: _buildAppBar(context),
       body: IndexedStack(
         index: _currentIndex,
         children: [
-          const PostsListPage(), // Posts tab
-          _buildPlaceholderPage('Favorites', Icons.favorite_rounded),
+          const PostsListPage(showAppBar: false), // Posts tab
+          _buildPlaceholderPage(
+              context.l10n.tabFavorites, Icons.favorite_rounded),
           SavedPostsPage(
             onNavigateToPostsTab: () {
               setState(() {
                 _currentIndex = 0; // Switch to Posts tab
               });
             },
+            showAppBar: false,
           ), // Saved posts tab
-          _buildPlaceholderPage('Profile', Icons.person_rounded),
+          const ProfilePage(showAppBar: false),
         ],
       ),
       bottomNavigationBar: _buildBottomNavigationBar(),
     );
+  }
+
+  /// Build app bar with language selector
+  PreferredSizeWidget? _buildAppBar(BuildContext context) {
+    // Only show app bar if we have a locale change callback
+    if (widget.onLocaleChanged == null) return null;
+
+    return AppBar(
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      elevation: 0,
+      title: Text(
+        _getPageTitle(context),
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+      centerTitle: false,
+      actions: [
+        // Add refresh button for posts and saved posts tabs
+        if (_currentIndex == 0 || _currentIndex == 2)
+          IconButton(
+            onPressed: _refreshCurrentPage,
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: _currentIndex == 0
+                ? context.l10n.refreshPosts
+                : context.l10n.refreshSavedPosts,
+          ),
+        if (widget.onLocaleChanged != null && widget.currentLocale != null)
+          LanguageSelector(
+            onLocaleChanged: widget.onLocaleChanged!,
+            currentLocale: widget.currentLocale!,
+          ),
+        const SizedBox(width: 8),
+      ],
+    );
+  }
+
+  /// Get page title based on current index
+  String _getPageTitle(BuildContext context) {
+    final navigationItems = _getNavigationItems(context);
+    return navigationItems[_currentIndex].label;
+  }
+
+  /// Refresh current page content
+  void _refreshCurrentPage() {
+    if (_currentIndex == 0) {
+      // Refresh posts
+      context.read<PostListBloc>().add(LoadPostsEvent());
+    } else if (_currentIndex == 2) {
+      // Refresh saved posts
+      context.read<SavedPostsBloc>().add(RefreshSavedPostsEvent());
+    }
   }
 
   /// Build bottom navigation bar with badges
@@ -91,7 +157,7 @@ class _MainAppState extends State<MainApp> {
         },
         backgroundColor: Theme.of(context).colorScheme.surface,
         indicatorColor: Theme.of(context).colorScheme.primaryContainer,
-        destinations: _navigationItems.asMap().entries.map((entry) {
+        destinations: _getNavigationItems(context).asMap().entries.map((entry) {
           final index = entry.key;
           final item = entry.value;
 
@@ -220,7 +286,7 @@ class _MainAppState extends State<MainApp> {
               ),
               const SizedBox(height: 24),
               Text(
-                '$title Coming Soon',
+                '$title ${context.l10n.featureComingSoon}',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -228,7 +294,7 @@ class _MainAppState extends State<MainApp> {
               ),
               const SizedBox(height: 12),
               Text(
-                'This feature is under development and will be available in a future update.',
+                context.l10n.featureUnderDevelopment,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -239,13 +305,13 @@ class _MainAppState extends State<MainApp> {
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('$title feature coming soon!'),
+                      content: Text('$title ${context.l10n.featureComingSoon}'),
                       behavior: SnackBarBehavior.floating,
                     ),
                   );
                 },
                 icon: const Icon(Icons.notifications_outlined),
-                label: const Text('Notify me'),
+                label: Text(context.l10n.notifyMe),
               ),
             ],
           ),
