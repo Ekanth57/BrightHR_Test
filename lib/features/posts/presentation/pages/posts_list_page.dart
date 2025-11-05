@@ -1,9 +1,15 @@
 // Posts list page - Displays list of posts with modern UI
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:dio/dio.dart';
 import 'package:tech_task/features/posts/domain/entities/post.dart';
 import 'package:tech_task/features/posts/presentation/blocs/post_list/post_list_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bloc.dart';
 import 'package:tech_task/features/posts/presentation/pages/post_detail_page.dart';
+import 'package:tech_task/features/posts/domain/usecases/get_comments.dart';
+import 'package:tech_task/features/posts/data/repositories/post_repository_impl.dart';
+import 'package:tech_task/features/posts/data/datasources/remote/post_remote_datasource.dart';
+import 'package:tech_task/features/posts/data/datasources/local/post_local_datasource.dart';
 
 /// Main posts list page showing all posts from JSONPlaceholder API
 ///
@@ -350,7 +356,21 @@ class _PostsListPageState extends State<PostsListPage> {
   void _navigateToPostDetail(Post post) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => PostDetailPage(post: post),
+        builder: (context) => BlocProvider(
+          create: (context) => CommentsBloc(
+            getCommentsUseCase: GetCommentsUseCase(
+              PostRepositoryImpl(
+                remoteDataSource: PostRemoteDataSourceImpl(
+                  Dio(BaseOptions(
+                    baseUrl: 'https://jsonplaceholder.typicode.com',
+                  )),
+                ),
+                localDataSource: PostLocalDataSourceImpl(),
+              ),
+            ),
+          )..add(LoadCommentsEvent(postId: post.id)),
+          child: PostDetailPage(post: post),
+        ),
       ),
     );
   }

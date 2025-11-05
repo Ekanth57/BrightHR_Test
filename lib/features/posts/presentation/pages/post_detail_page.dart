@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tech_task/features/posts/domain/entities/post.dart';
 import 'package:tech_task/features/posts/domain/entities/comment.dart';
 import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bloc.dart';
-import 'package:tech_task/features/posts/domain/usecases/get_comments.dart';
 
 /// Detailed view of a specific post
 ///
@@ -199,15 +198,20 @@ class PostDetailPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Comments placeholder
-          _buildCommentPlaceholder(
-              context, 'Great post! Thanks for sharing.', 'User 1'),
-          const SizedBox(height: 12),
-          _buildCommentPlaceholder(
-              context, 'Very informative content.', 'User 2'),
-          const SizedBox(height: 12),
-          _buildCommentPlaceholder(
-              context, 'I learned something new today!', 'User 3'),
+          // Real comments using BlocBuilder
+          BlocBuilder<CommentsBloc, CommentsState>(
+            builder: (context, state) {
+              if (state is CommentsLoading) {
+                return _buildCommentsLoading(context);
+              } else if (state is CommentsLoaded) {
+                return _buildCommentsLoaded(context, state.comments);
+              } else if (state is CommentsError) {
+                return _buildCommentsError(context, state.message);
+              } else {
+                return _buildCommentsEmpty(context);
+              }
+            },
+          ),
 
           const SizedBox(height: 16),
 

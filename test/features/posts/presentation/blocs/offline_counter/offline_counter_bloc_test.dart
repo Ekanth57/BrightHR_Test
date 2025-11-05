@@ -89,22 +89,20 @@ void main() {
 
     test('should decrement count when DecrementOfflineCountEvent is added',
         () async {
-      // Arrange - Set initial count to 2
+      // Arrange - First increment to 1
       bloc.add(IncrementOfflineCountEvent());
-      bloc.add(IncrementOfflineCountEvent());
-      await Future.delayed(Duration.zero); // Let events process
+      await expectLater(
+        bloc.stream,
+        emits(const OfflineCounterState(count: 1)),
+      );
 
-      // Act
+      // Act - Then decrement
       bloc.add(DecrementOfflineCountEvent());
 
       // Assert
       await expectLater(
         bloc.stream,
-        emitsInOrder([
-          const OfflineCounterState(count: 1),
-          const OfflineCounterState(count: 2),
-          const OfflineCounterState(count: 1),
-        ]),
+        emits(const OfflineCounterState(count: 0)),
       );
     });
 
