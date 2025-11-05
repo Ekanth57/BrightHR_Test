@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:tech_task/features/posts/presentation/blocs/post_list/post_list_bloc.dart';
 import 'package:tech_task/features/posts/presentation/pages/posts_list_page.dart';
+import 'package:tech_task/features/posts/presentation/pages/saved_posts_page.dart';
 
 /// Main app with bottom navigation
 ///
@@ -53,7 +54,13 @@ class _MainAppState extends State<MainApp> {
         children: [
           const PostsListPage(), // Posts tab
           _buildPlaceholderPage('Favorites', Icons.favorite_rounded),
-          _buildPlaceholderPage('Saved Posts', Icons.bookmark_rounded),
+          SavedPostsPage(
+            onNavigateToPostsTab: () {
+              setState(() {
+                _currentIndex = 0; // Switch to Posts tab
+              });
+            },
+          ), // Saved posts tab
           _buildPlaceholderPage('Profile', Icons.person_rounded),
         ],
       ),

@@ -124,7 +124,8 @@ void main() {
       await expectLater(
         bloc.stream,
         emitsInOrder([
-          predicate<SavePostChecked>((state) => state.post == testPost && state.isSaved == true),
+          predicate<SavePostChecked>(
+              (state) => state.post == testPost && state.isSaved == true),
         ]),
       );
 
@@ -144,7 +145,8 @@ void main() {
       await expectLater(
         bloc.stream,
         emitsInOrder([
-          predicate<SavePostChecked>((state) => state.post == testPost && state.isSaved == false),
+          predicate<SavePostChecked>(
+              (state) => state.post == testPost && state.isSaved == false),
         ]),
       );
     });

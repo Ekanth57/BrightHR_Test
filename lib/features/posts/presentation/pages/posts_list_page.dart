@@ -201,7 +201,7 @@ class _PostsListPageState extends State<PostsListPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Post header with user ID
+              // Post header with user ID and save button
               Row(
                 children: [
                   CircleAvatar(

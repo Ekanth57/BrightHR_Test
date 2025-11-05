@@ -11,6 +11,8 @@ import 'package:tech_task/features/posts/domain/usecases/get_offline_count.dart'
 import 'package:tech_task/features/posts/domain/usecases/toggle_save_post.dart';
 import 'package:tech_task/features/posts/domain/usecases/check_post_saved.dart';
 import 'package:tech_task/features/posts/domain/usecases/get_comments.dart';
+import 'package:tech_task/features/posts/domain/usecases/get_saved_posts.dart';
+import 'package:tech_task/features/posts/presentation/blocs/saved_posts/saved_posts_bloc.dart';
 import 'package:tech_task/features/posts/data/repositories/post_repository_impl.dart';
 import 'package:tech_task/features/posts/data/datasources/remote/post_remote_datasource.dart';
 import 'package:tech_task/features/posts/data/datasources/local/post_local_datasource.dart';
@@ -98,6 +100,16 @@ class MyApp extends StatelessWidget {
           BlocProvider(
             create: (context) => CommentsBloc(
               getCommentsUseCase: GetCommentsUseCase(
+                PostRepositoryImpl(
+                  remoteDataSource: PostRemoteDataSourceImpl(dio),
+                  localDataSource: localDataSource,
+                ),
+              ),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => SavedPostsBloc(
+              getSavedPostsUseCase: GetSavedPostsUseCase(
                 PostRepositoryImpl(
                   remoteDataSource: PostRemoteDataSourceImpl(dio),
                   localDataSource: localDataSource,
