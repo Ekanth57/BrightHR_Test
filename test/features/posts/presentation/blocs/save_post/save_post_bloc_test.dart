@@ -111,7 +111,7 @@ void main() {
       );
     });
 
-    test('should emit Saved when CheckPostSavedEvent finds post is saved',
+    test('should emit Checked when CheckPostSavedEvent finds post is saved',
         () async {
       // Arrange
       when(() => mockCheckPostSavedUseCase(any()))
@@ -124,14 +124,14 @@ void main() {
       await expectLater(
         bloc.stream,
         emitsInOrder([
-          predicate<SavePostSaved>((state) => state.post == testPost),
+          predicate<SavePostChecked>((state) => state.post == testPost && state.isSaved == true),
         ]),
       );
 
       verify(() => mockCheckPostSavedUseCase(any())).called(1);
     });
 
-    test('should emit Unsaved when CheckPostSavedEvent finds post is not saved',
+    test('should emit Checked when CheckPostSavedEvent finds post is not saved',
         () async {
       // Arrange
       when(() => mockCheckPostSavedUseCase(any()))
@@ -144,7 +144,7 @@ void main() {
       await expectLater(
         bloc.stream,
         emitsInOrder([
-          predicate<SavePostUnsaved>((state) => state.post == testPost),
+          predicate<SavePostChecked>((state) => state.post == testPost && state.isSaved == false),
         ]),
       );
     });

@@ -14,7 +14,20 @@ class MockSavePostBloc extends Mock implements SavePostBloc {}
 
 class MockOfflineCounterBloc extends Mock implements OfflineCounterBloc {}
 
+// Fake classes for events
+class FakeCommentsEvent extends Fake implements CommentsEvent {}
+
+class FakeSavePostEvent extends Fake implements SavePostEvent {}
+
+class FakeOfflineCounterEvent extends Fake implements OfflineCounterEvent {}
+
 void main() {
+  setUpAll(() {
+    // Register fallback values for mocktail
+    registerFallbackValue(FakeCommentsEvent());
+    registerFallbackValue(FakeSavePostEvent());
+    registerFallbackValue(FakeOfflineCounterEvent());
+  });
   late MockCommentsBloc mockCommentsBloc;
   late MockSavePostBloc mockSavePostBloc;
   late MockOfflineCounterBloc mockOfflineCounterBloc;
@@ -37,10 +50,18 @@ void main() {
     when(() => mockOfflineCounterBloc.state)
         .thenReturn(const OfflineCounterState(count: 0));
 
-    // Set up streams
-    when(() => mockCommentsBloc.stream).thenAnswer((_) => Stream.empty());
-    when(() => mockSavePostBloc.stream).thenAnswer((_) => Stream.empty());
-    when(() => mockOfflineCounterBloc.stream).thenAnswer((_) => Stream.empty());
+    // Set up streams with proper types
+    when(() => mockCommentsBloc.stream)
+        .thenAnswer((_) => Stream<CommentsState>.empty());
+    when(() => mockSavePostBloc.stream)
+        .thenAnswer((_) => Stream<SavePostState>.empty());
+    when(() => mockOfflineCounterBloc.stream)
+        .thenAnswer((_) => Stream<OfflineCounterState>.empty());
+
+    // Set up add method to prevent exceptions
+    when(() => mockCommentsBloc.add(any())).thenReturn(null);
+    when(() => mockSavePostBloc.add(any())).thenReturn(null);
+    when(() => mockOfflineCounterBloc.add(any())).thenReturn(null);
   });
 
   Widget createWidgetUnderTest() {
@@ -67,9 +88,10 @@ void main() {
     expect(find.text('Test Body'), findsOneWidget);
     expect(find.text('User 1'), findsOneWidget);
 
-    // Verify BLoCs were called
-    verify(() => mockCommentsBloc.add(any())).called(1);
+    // Verify only SavePostBloc.add was called (CommentsBloc.add is called during navigation, not in initState)
     verify(() => mockSavePostBloc.add(any())).called(1);
+    // CommentsBloc.add is not called in PostDetailPage.initState, it's called during navigation
+    verifyNever(() => mockCommentsBloc.add(any()));
   });
 
   testWidgets('PostDetailPage should display save button correctly',

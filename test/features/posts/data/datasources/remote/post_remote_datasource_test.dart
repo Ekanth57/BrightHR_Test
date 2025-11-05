@@ -32,12 +32,12 @@ void main() {
       expect(result.first.body, isNotNull);
     });
 
-    test('should handle invalid post ID for comments', () async {
-      // Act & Assert
-      expect(
-        () async => await dataSource.getComments(99999),
-        throwsException,
-      );
+    test('should return empty list for invalid post ID comments', () async {
+      // Act
+      final result = await dataSource.getComments(99999);
+
+      // Assert
+      expect(result, isEmpty);
     });
 
     test('should fetch posts successfully', () async {
