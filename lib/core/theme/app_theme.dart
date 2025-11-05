@@ -1,13 +1,8 @@
-// App theme configuration with Material Design 3
 import 'package:flutter/material.dart';
 
-/// App theme configuration using Material Design 3
+/// App theme configuration
 ///
 /// Provides light and dark theme configurations with:
-/// - Modern color schemes
-/// - Beautiful typography
-/// - Consistent component styling
-/// - Support for dynamic colors
 class AppTheme {
   // Primary color seed for Material You theming
   static const Color _primarySeed = Color(0xFF6750A4);
@@ -199,8 +194,7 @@ class AppTheme {
         color: colorScheme.surface,
       ),
 
-      // Similar configurations as light theme...
-      // (Abbreviated for brevity, but would include all the same component themes)
+      // Similar configurations as light theme
     );
   }
 

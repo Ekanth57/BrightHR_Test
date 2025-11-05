@@ -1,9 +1,8 @@
-// Main app widget with tabbed navigation and badge counter
+import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:badges/badges.dart' as badges;
 import 'package:tech_task/features/posts/presentation/blocs/post_list/post_list_bloc.dart';
-import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
 import 'package:tech_task/features/posts/presentation/pages/posts_list_page.dart';
 
 /// Main app with bottom navigation
