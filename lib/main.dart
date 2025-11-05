@@ -3,9 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tech_task/core/theme/app_theme.dart';
 import 'package:tech_task/features/posts/presentation/blocs/post_list/post_list_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/save_post/save_post_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bloc.dart';
 import 'package:tech_task/features/posts/presentation/pages/main_app.dart';
 import 'package:tech_task/features/posts/domain/usecases/get_posts.dart';
 import 'package:tech_task/features/posts/domain/usecases/get_offline_count.dart';
+import 'package:tech_task/features/posts/domain/usecases/toggle_save_post.dart';
+import 'package:tech_task/features/posts/domain/usecases/check_post_saved.dart';
+import 'package:tech_task/features/posts/domain/usecases/get_comments.dart';
 import 'package:tech_task/features/posts/data/repositories/post_repository_impl.dart';
 import 'package:tech_task/features/posts/data/datasources/remote/post_remote_datasource.dart';
 import 'package:tech_task/features/posts/data/datasources/local/post_local_datasource.dart';
@@ -18,11 +23,17 @@ void main() async {
   // Initialize Hive for local storage
   await Hive.initFlutter();
 
-  runApp(const MyApp());
+  // Initialize local datasource
+  final localDataSource = PostLocalDataSourceImpl();
+  await localDataSource.init();
+
+  runApp(MyApp(localDataSource: localDataSource));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final PostLocalDataSourceImpl localDataSource;
+
+  const MyApp({super.key, required this.localDataSource});
 
   @override
   Widget build(BuildContext context) {
@@ -33,11 +44,16 @@ class MyApp extends StatelessWidget {
       receiveTimeout: const Duration(seconds: 10),
       headers: {
         'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'User-Agent': 'Tech-Task-Flutter-App/1.0.0 (Mobile; Flutter)',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept-Encoding': 'gzip, deflate',
+        'Cache-Control': 'no-cache',
       },
     ));
 
     return MaterialApp(
-      title: 'Tech Task - Clean Architecture',
+      title: 'Tech Task ',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
@@ -48,7 +64,7 @@ class MyApp extends StatelessWidget {
               getPostsUseCase: GetPostsUseCase(
                 PostRepositoryImpl(
                   remoteDataSource: PostRemoteDataSourceImpl(dio),
-                  localDataSource: PostLocalDataSourceImpl(),
+                  localDataSource: localDataSource,
                 ),
               ),
             ),
@@ -58,10 +74,36 @@ class MyApp extends StatelessWidget {
               getOfflineCountUseCase: GetOfflineCountUseCase(
                 PostRepositoryImpl(
                   remoteDataSource: PostRemoteDataSourceImpl(dio),
-                  localDataSource: PostLocalDataSourceImpl(),
+                  localDataSource: localDataSource,
                 ),
               ),
             )..add(LoadOfflineCountEvent()),
+          ),
+          BlocProvider(
+            create: (context) => SavePostBloc(
+              toggleSavePostUseCase: ToggleSavePostUseCase(
+                PostRepositoryImpl(
+                  remoteDataSource: PostRemoteDataSourceImpl(dio),
+                  localDataSource: localDataSource,
+                ),
+              ),
+              checkPostSavedUseCase: CheckPostSavedUseCase(
+                PostRepositoryImpl(
+                  remoteDataSource: PostRemoteDataSourceImpl(dio),
+                  localDataSource: localDataSource,
+                ),
+              ),
+            ),
+          ),
+          BlocProvider(
+            create: (context) => CommentsBloc(
+              getCommentsUseCase: GetCommentsUseCase(
+                PostRepositoryImpl(
+                  remoteDataSource: PostRemoteDataSourceImpl(dio),
+                  localDataSource: localDataSource,
+                ),
+              ),
+            ),
           ),
         ],
         child: const MainApp(),

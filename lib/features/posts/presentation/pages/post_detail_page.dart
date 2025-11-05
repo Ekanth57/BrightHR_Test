@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tech_task/features/posts/domain/entities/post.dart';
 import 'package:tech_task/features/posts/domain/entities/comment.dart';
 import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/save_post/save_post_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
 
 /// Detailed view of a specific post
 ///
@@ -29,40 +31,73 @@ class _PostDetailPageState extends State<PostDetailPage> {
   @override
   void initState() {
     super.initState();
-    // Trigger comments loading when page loads
-    context.read<CommentsBloc>().add(LoadCommentsEvent(postId: widget.post.id));
+    // Check if post is saved offline
+    context.read<SavePostBloc>().add(CheckPostSavedEvent(post: widget.post));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
+    return BlocListener<SavePostBloc, SavePostState>(
+      listener: (context, state) {
+        if (state is SavePostSaved) {
+          // Update offline counter when post is saved
+          context.read<OfflineCounterBloc>().add(IncrementOfflineCountEvent());
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Post saved for offline reading'),
+              backgroundColor: Theme.of(context).colorScheme.primary,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        } else if (state is SavePostUnsaved) {
+          // Update offline counter when post is unsaved
+          context.read<OfflineCounterBloc>().add(DecrementOfflineCountEvent());
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Post removed from saved'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        } else if (state is SavePostError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.message),
+              backgroundColor: Theme.of(context).colorScheme.error,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+        // SavePostChecked state is ignored here - no snackbar for initial checks
+      },
+      child: Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () => _sharePost(context),
-            icon: const Icon(Icons.share_rounded),
-            tooltip: 'Share post',
+        appBar: AppBar(
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          elevation: 0,
+          leading: IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.arrow_back_rounded),
           ),
-          IconButton(
-            onPressed: () => _showMoreOptions(context),
-            icon: const Icon(Icons.more_vert_rounded),
-            tooltip: 'More options',
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildPostContent(context),
-            _buildCommentsSection(context),
+          actions: [
+            IconButton(
+              onPressed: () => _sharePost(context),
+              icon: const Icon(Icons.share_rounded),
+              tooltip: 'Share post',
+            ),
+            IconButton(
+              onPressed: () => _showMoreOptions(context),
+              icon: const Icon(Icons.more_vert_rounded),
+              tooltip: 'More options',
+            ),
           ],
+        ),
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              _buildPostContent(context),
+              _buildCommentsSection(context),
+            ],
+          ),
         ),
       ),
     );
@@ -156,11 +191,22 @@ class _PostDetailPageState extends State<PostDetailPage> {
                 onTap: () => _showFeatureComingSoon(context, 'Like'),
               ),
               const SizedBox(width: 12),
-              _buildActionChip(
-                context,
-                icon: Icons.bookmark_border_rounded,
-                label: 'Save',
-                onTap: () => _showFeatureComingSoon(context, 'Save'),
+              BlocBuilder<SavePostBloc, SavePostState>(
+                builder: (context, state) {
+                  bool isSaved = state is SavePostSaved ||
+                      (state is SavePostChecked && state.isSaved);
+                  bool isLoading = state is SavePostLoading;
+
+                  return _buildActionChip(
+                    context,
+                    icon: isSaved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    label: isSaved ? 'Saved' : 'Save',
+                    onTap: isLoading ? null : () => _toggleSavePost(context),
+                    isLoading: isLoading,
+                  );
+                },
               ),
               const SizedBox(width: 12),
               _buildActionChip(
@@ -467,7 +513,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
     BuildContext context, {
     required IconData icon,
     required String label,
-    required VoidCallback onTap,
+    required VoidCallback? onTap,
+    bool isLoading = false,
   }) {
     return InkWell(
       onTap: onTap,
@@ -488,11 +535,21 @@ class _PostDetailPageState extends State<PostDetailPage> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 18,
-              color: Theme.of(context).colorScheme.primary,
-            ),
+            if (isLoading)
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              )
+            else
+              Icon(
+                icon,
+                size: 18,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             const SizedBox(width: 6),
             Text(
               label,
@@ -506,6 +563,11 @@ class _PostDetailPageState extends State<PostDetailPage> {
         ),
       ),
     );
+  }
+
+  /// Toggle save/unsave post
+  void _toggleSavePost(BuildContext context) {
+    context.read<SavePostBloc>().add(ToggleSavePostEvent(post: widget.post));
   }
 
   /// Share post functionality

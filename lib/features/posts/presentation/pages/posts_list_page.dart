@@ -1,15 +1,12 @@
 // Posts list page - Displays list of posts with modern UI
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:dio/dio.dart';
 import 'package:tech_task/features/posts/domain/entities/post.dart';
 import 'package:tech_task/features/posts/presentation/blocs/post_list/post_list_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/save_post/save_post_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
 import 'package:tech_task/features/posts/presentation/pages/post_detail_page.dart';
-import 'package:tech_task/features/posts/domain/usecases/get_comments.dart';
-import 'package:tech_task/features/posts/data/repositories/post_repository_impl.dart';
-import 'package:tech_task/features/posts/data/datasources/remote/post_remote_datasource.dart';
-import 'package:tech_task/features/posts/data/datasources/local/post_local_datasource.dart';
 
 /// Main posts list page showing all posts from JSONPlaceholder API
 ///
@@ -354,21 +351,31 @@ class _PostsListPageState extends State<PostsListPage> {
 
   /// Navigate to post detail page
   void _navigateToPostDetail(Post post) {
+    // Get the existing BLoCs from the parent context
+    final savePostBloc = context.read<SavePostBloc>();
+    final offlineCounterBloc = context.read<OfflineCounterBloc>();
+    final commentsBloc = context.read<CommentsBloc>();
+
+    // Trigger comments loading for the specific post
+    commentsBloc.add(LoadCommentsEvent(postId: post.id));
+
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => BlocProvider(
-          create: (context) => CommentsBloc(
-            getCommentsUseCase: GetCommentsUseCase(
-              PostRepositoryImpl(
-                remoteDataSource: PostRemoteDataSourceImpl(
-                  Dio(BaseOptions(
-                    baseUrl: 'https://jsonplaceholder.typicode.com',
-                  )),
-                ),
-                localDataSource: PostLocalDataSourceImpl(),
-              ),
+        builder: (context) => MultiBlocProvider(
+          providers: [
+            // Provide the existing CommentsBloc instance
+            BlocProvider<CommentsBloc>.value(
+              value: commentsBloc,
             ),
-          )..add(LoadCommentsEvent(postId: post.id)),
+            // Provide the existing SavePostBloc instance
+            BlocProvider<SavePostBloc>.value(
+              value: savePostBloc,
+            ),
+            // Provide the existing OfflineCounterBloc instance
+            BlocProvider<OfflineCounterBloc>.value(
+              value: offlineCounterBloc,
+            ),
+          ],
           child: PostDetailPage(post: post),
         ),
       ),
