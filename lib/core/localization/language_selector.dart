@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:tech_task/core/localization/l10n.dart';
 
 /// Language selector widget for testing localization
 class LanguageSelector extends StatelessWidget {
