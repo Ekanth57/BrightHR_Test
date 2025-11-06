@@ -112,4 +112,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get availableOffline => 'Available offline';
+
+  @override
+  String get savePost => 'Save post';
+
+  @override
+  String get unsavePost => 'Unsave post';
 }

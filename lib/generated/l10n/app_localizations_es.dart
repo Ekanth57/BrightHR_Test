@@ -115,4 +115,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get availableOffline => 'Disponible sin conexión';
+
+  @override
+  String get savePost => 'Guardar publicación';
+
+  @override
+  String get unsavePost => 'Desguardar publicación';
 }

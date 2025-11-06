@@ -295,6 +295,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Available offline'**
   String get availableOffline;
+
+  /// Tooltip for save post button
+  ///
+  /// In en, this message translates to:
+  /// **'Save post'**
+  String get savePost;
+
+  /// Tooltip for unsave post button
+  ///
+  /// In en, this message translates to:
+  /// **'Unsave post'**
+  String get unsavePost;
 }
 
 class _AppLocalizationsDelegate

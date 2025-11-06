@@ -5,6 +5,9 @@ import 'package:tech_task/features/posts/domain/entities/post.dart';
 import 'package:tech_task/features/posts/presentation/blocs/post_list/post_list_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/comments/comments_bloc.dart';
 import 'package:tech_task/features/posts/presentation/blocs/save_post/save_post_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/saved_posts/saved_posts_bloc.dart';
+import 'package:tech_task/features/posts/presentation/blocs/saved_posts/saved_posts_state.dart';
+import 'package:tech_task/features/posts/presentation/blocs/saved_posts/saved_posts_event.dart';
 import 'package:tech_task/features/posts/presentation/blocs/offline_counter/offline_counter_bloc.dart';
 import 'package:tech_task/features/posts/presentation/pages/post_detail_page.dart';
 import 'package:tech_task/core/localization/l10n.dart';
@@ -32,37 +35,66 @@ class _PostsListPageState extends State<PostsListPage> {
     super.initState();
     // Load posts when page initializes
     context.read<PostListBloc>().add(LoadPostsEvent());
+    // Load saved posts to determine saved status
+    context.read<SavedPostsBloc>().add(LoadSavedPostsEvent());
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: widget.showAppBar
-          ? AppBar(
-              title: Text(
-                context.l10n.postsTitle,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              elevation: 0,
-              centerTitle: false,
-              actions: [
-                IconButton(
-                  onPressed: () => _refreshPosts(),
-                  icon: const Icon(Icons.refresh_rounded),
-                  tooltip: context.l10n.refreshPosts,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<SavePostBloc, SavePostState>(
+          listener: (context, state) {
+            // Update offline counter when posts are saved/unsaved
+            if (state is SavePostSaved) {
+              context
+                  .read<OfflineCounterBloc>()
+                  .add(IncrementOfflineCountEvent());
+              // Refresh saved posts list to update UI
+              context.read<SavedPostsBloc>().add(RefreshSavedPostsEvent());
+            } else if (state is SavePostUnsaved) {
+              context
+                  .read<OfflineCounterBloc>()
+                  .add(DecrementOfflineCountEvent());
+              // Refresh saved posts list to update UI
+              context.read<SavedPostsBloc>().add(RefreshSavedPostsEvent());
+            }
+          },
+        ),
+        BlocListener<PostListBloc, PostListState>(
+          listener: (context, state) {
+            // No special handling needed for post loading
+          },
+        ),
+      ],
+      child: Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        appBar: widget.showAppBar
+            ? AppBar(
+                title: Text(
+                  context.l10n.postsTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-              ],
-            )
-          : null,
-      body: BlocBuilder<PostListBloc, PostListState>(
-        builder: (context, state) {
-          return RefreshIndicator(
-            onRefresh: _refreshPosts,
-            child: _buildBody(state),
-          );
-        },
+                backgroundColor: Theme.of(context).colorScheme.surface,
+                elevation: 0,
+                centerTitle: false,
+                actions: [
+                  IconButton(
+                    onPressed: () => _refreshPosts(),
+                    icon: const Icon(Icons.refresh_rounded),
+                    tooltip: context.l10n.refreshPosts,
+                  ),
+                ],
+              )
+            : null,
+        body: BlocBuilder<PostListBloc, PostListState>(
+          builder: (context, state) {
+            return RefreshIndicator(
+              onRefresh: _refreshPosts,
+              child: _buildBody(state),
+            );
+          },
+        ),
       ),
     );
   }
@@ -233,6 +265,35 @@ class _PostsListPageState extends State<PostsListPage> {
                           ),
                     ),
                   ),
+                  // Save/Unsave button - Use SavedPostsBloc to determine saved state
+                  BlocBuilder<SavedPostsBloc, SavedPostsState>(
+                    builder: (context, savedPostsState) {
+                      bool isSaved = false;
+
+                      // Check if this post is in the saved posts list
+                      if (savedPostsState is SavedPostsLoaded) {
+                        isSaved = savedPostsState.posts
+                            .any((savedPost) => savedPost.id == post.id);
+                      }
+
+                      return IconButton(
+                        onPressed: () => _toggleSavePost(post),
+                        icon: Icon(
+                          isSaved
+                              ? Icons.bookmark_rounded
+                              : Icons.bookmark_border_rounded,
+                          color: isSaved
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        tooltip: isSaved
+                            ? context.l10n.unsavePost
+                            : context.l10n.savePost,
+                        visualDensity: VisualDensity.compact,
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 4),
                   Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 16,
@@ -347,6 +408,11 @@ class _PostsListPageState extends State<PostsListPage> {
         ),
       ),
     );
+  }
+
+  /// Toggle save/unsave state of a post
+  void _toggleSavePost(Post post) {
+    context.read<SavePostBloc>().add(ToggleSavePostEvent(post: post));
   }
 
   /// Refresh posts by dispatching LoadPostsEvent

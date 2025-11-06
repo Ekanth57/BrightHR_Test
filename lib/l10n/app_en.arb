@@ -175,5 +175,15 @@
   "availableOffline": "Available offline",
   "@availableOffline": {
     "description": "Status message for offline availability"
+  },
+  
+  "savePost": "Save post",
+  "@savePost": {
+    "description": "Tooltip for save post button"
+  },
+  
+  "unsavePost": "Unsave post",
+  "@unsavePost": {
+    "description": "Tooltip for unsave post button"
   }
 }

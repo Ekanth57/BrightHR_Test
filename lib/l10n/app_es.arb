@@ -32,5 +32,7 @@
   "featureComingSoon": "¡Próximamente!",
   "featureUnderDevelopment": "Esta función está en desarrollo y estará disponible en una actualización futura.",
   "notifyMe": "Notificarme",
-  "availableOffline": "Disponible sin conexión"
+  "availableOffline": "Disponible sin conexión",
+  "savePost": "Guardar publicación",
+  "unsavePost": "Desguardar publicación"
 }
